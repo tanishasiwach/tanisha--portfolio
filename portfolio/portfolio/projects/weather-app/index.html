@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;transition:background 1s ease;color:#fff;background:linear-gradient(135deg,#0a1628,#0d2137)}
+    .back{position:fixed;top:16px;left:16px;text-decoration:none;color:rgba(255,255,255,0.7);font-size:0.85rem;background:rgba(255,255,255,0.1);padding:8px 14px;border-radius:20px;backdrop-filter:blur(10px);transition:all 0.3s}
+    .back:hover{background:rgba(255,255,255,0.2);color:#fff}
+    .container{width:100%;max-width:480px}
+    h1{text-align:center;font-size:1.6rem;font-weight:700;margin-bottom:24px;opacity:0.9}
+    .search{display:flex;gap:10px;margin-bottom:20px}
+    .search input{flex:1;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.1);color:#fff;font-size:1rem;outline:none;backdrop-filter:blur(10px);transition:border-color 0.3s}
+    .search input::placeholder{color:rgba(255,255,255,0.5)}
+    .search input:focus{border-color:rgba(255,255,255,0.5)}
+    .search button{padding:14px 22px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;cursor:pointer;font-size:1rem;font-weight:600;transition:all 0.3s;backdrop-filter:blur(10px)}
+    .search button:hover{background:rgba(255,255,255,0.35)}
+    .error{color:#ffb3b3;text-align:center;margin-bottom:12px;font-size:0.9rem}
+    .card{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);border-radius:24px;padding:32px;backdrop-filter:blur(20px);display:none;animation:fadeIn 0.5s ease}
+    .card.show{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+    .city-name{font-size:1.8rem;font-weight:700}
+    .date{font-size:0.85rem;opacity:0.7;margin-top:4px}
+    .weather-icon{font-size:4rem;animation:float 3s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .temp-row{display:flex;align-items:flex-end;gap:12px;margin-bottom:8px}
+    .temp{font-size:5rem;font-weight:900;line-height:1}
+    .temp-unit{font-size:1.5rem;opacity:0.7;margin-bottom:12px}
+    .desc{font-size:1.1rem;opacity:0.85;text-transform:capitalize;margin-bottom:24px}
+    .details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+    .detail{background:rgba(255,255,255,0.1);border-radius:14px;padding:14px;text-align:center}
+    .detail .icon{font-size:1.4rem;margin-bottom:6px}
+    .detail .label{font-size:0.72rem;opacity:0.65;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+    .detail .val{font-size:1rem;font-weight:700}
+    .divider{height:1px;background:rgba(255,255,255,0.15);margin-bottom:20px}
+    .forecast-title{font-size:0.78rem;opacity:0.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+    .forecast{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+    .forecast::-webkit-scrollbar{height:3px}
+    .forecast::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.3);border-radius:3px}
+    .fc-day{background:rgba(255,255,255,0.1);border-radius:12px;padding:12px 14px;text-align:center;min-width:72px;flex-shrink:0}
+    .fc-day .day{font-size:0.75rem;opacity:0.65;margin-bottom:6px}
+    .fc-day .fc-icon{font-size:1.4rem;margin-bottom:6px}
+    .fc-day .fc-temp{font-size:0.95rem;font-weight:700}
+    .loading{text-align:center;padding:20px;opacity:0.7;display:none}
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="back">← Portfolio</a>
+  <div class="container">
+    <h1>🌍 Weather App</h1>
+    <div class="search">
+      <input type="text" id="city" placeholder="Search city..." />
+      <button onclick="getWeather()">Search</button>
+    </div>
+    <p class="error" id="error"></p>
+    <p class="loading" id="loading">Fetching weather...</p>
+    <div class="card" id="card">
+      <div class="top">
+        <div>
+          <div class="city-name" id="cityName"></div>
+          <div class="date" id="dateStr"></div>
+        </div>
+        <div class="weather-icon" id="weatherIcon"></div>
+      </div>
+      <div class="temp-row">
+        <div class="temp" id="temp"></div>
+        <div class="temp-unit">°C</div>
+      </div>
+      <div class="desc" id="desc"></div>
+      <div class="details">
+        <div class="detail"><div class="icon">💧</div><div class="label">Humidity</div><div class="val" id="humidity"></div></div>
+        <div class="detail"><div class="icon">💨</div><div class="label">Wind</div><div class="val" id="wind"></div></div>
+        <div class="detail"><div class="icon">🌡</div><div class="label">Feels Like</div><div class="val" id="feels"></div></div>
+        <div class="detail"><div class="icon">👁</div><div class="label">Visibility</div><div class="val" id="visibility"></div></div>
+        <div class="detail"><div class="icon">📊</div><div class="label">Pressure</div><div class="val" id="pressure"></div></div>
+        <div class="detail"><div class="icon">☁</div><div class="label">Clouds</div><div class="val" id="clouds"></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="forecast-title">5-Day Forecast</div>
+      <div class="forecast" id="forecast"></div>
+    </div>
+  </div>
+  <script>
+    const API_KEY = 'bd5e378503939ddaee76f12ad7a97608';
+    const weatherBg = {
+      Clear:['linear-gradient(135deg,#f7971e,#ffd200)','linear-gradient(135deg,#0f2027,#203a43,#2c5364)'],
+      Clouds:['linear-gradient(135deg,#606c88,#3f4c6b)','linear-gradient(135deg,#2c3e50,#3498db)'],
+      Rain:['linear-gradient(135deg,#373b44,#4286f4)','linear-gradient(135deg,#0f0c29,#302b63)'],
+      Drizzle:['linear-gradient(135deg,#4ca1af,#2c3e50)','linear-gradient(135deg,#1a1a2e,#16213e)'],
+      Thunderstorm:['linear-gradient(135deg,#0f0c29,#302b63,#24243e)','linear-gradient(135deg,#0f0c29,#302b63)'],
+      Snow:['linear-gradient(135deg,#e0eafc,#cfdef3)','linear-gradient(135deg,#2c3e50,#4ca1af)'],
+      Mist:['linear-gradient(135deg,#606c88,#3f4c6b)','linear-gradient(135deg,#2c3e50,#606c88)'],
+    };
+    const weatherIcons = {Clear:'☀️',Clouds:'☁️',Rain:'🌧️',Drizzle:'🌦️',Thunderstorm:'⛈️',Snow:'❄️',Mist:'🌫️',Haze:'🌫️',Fog:'🌫️'};
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    async function getWeather() {
+      const city = document.getElementById('city').value.trim();
+      const err = document.getElementById('error');
+      const loading = document.getElementById('loading');
+      const card = document.getElementById('card');
+      err.textContent = '';
+      if (!city) { err.textContent = 'Please enter a city name.'; return; }
+      loading.style.display = 'block'; card.classList.remove('show');
+      try {
+        const [cur, fore] = await Promise.all([
+          fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`).then(r=>r.json()),
+          fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric`).then(r=>r.json())
+        ]);
+        loading.style.display = 'none';
+        if (cur.cod !== 200) { err.textContent = 'City not found. Try again.'; return; }
+
+        const cond = cur.weather[0].main;
+        const isDay = cur.dt > cur.sys.sunrise && cur.dt < cur.sys.sunset;
+        const bgs = weatherBg[cond] || weatherBg['Clouds'];
+        document.body.style.background = isDay ? bgs[0] : bgs[1];
+
+        document.getElementById('cityName').textContent = `${cur.name}, ${cur.sys.country}`;
+        document.getElementById('dateStr').textContent  = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+        document.getElementById('weatherIcon').textContent = weatherIcons[cond] || '🌡';
+        document.getElementById('temp').textContent     = Math.round(cur.main.temp);
+        document.getElementById('desc').textContent     = cur.weather[0].description;
+        document.getElementById('humidity').textContent = `${cur.main.humidity}%`;
+        document.getElementById('wind').textContent     = `${cur.wind.speed} m/s`;
+        document.getElementById('feels').textContent    = `${Math.round(cur.main.feels_like)}°C`;
+        document.getElementById('visibility').textContent = `${(cur.visibility/1000).toFixed(1)} km`;
+        document.getElementById('pressure').textContent = `${cur.main.pressure} hPa`;
+        document.getElementById('clouds').textContent   = `${cur.clouds.all}%`;
+
+        // 5-day forecast (one per day at noon)
+        const daily = fore.list.filter(f => f.dt_txt.includes('12:00:00')).slice(0,5);
+        document.getElementById('forecast').innerHTML = daily.map(f => `
+          <div class="fc-day">
+            <div class="day">${days[new Date(f.dt_txt).getDay()]}</div>
+            <div class="fc-icon">${weatherIcons[f.weather[0].main] || '🌡'}</div>
+            <div class="fc-temp">${Math.round(f.main.temp)}°</div>
+          </div>`).join('');
+
+        card.classList.add('show');
+      } catch { loading.style.display='none'; err.textContent='Something went wrong. Check your connection.'; }
+    }
+
+    document.getElementById('city').addEventListener('keydown', e => { if (e.key==='Enter') getWeather(); });
+    // Load default city
+    document.getElementById('city').value = 'Delhi';
+    getWeather();
+  </script>
+</body>
+</html>

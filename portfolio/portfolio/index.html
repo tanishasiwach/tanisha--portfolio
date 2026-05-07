@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tanisha Siwach — Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-dot"></div>
+
+  <!-- Grainy Texture Overlay -->
+  <div class="grain"></div>
+
+  <!-- Full page background canvas -->
+  <canvas id="orb-canvas"></canvas>
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <div class="logo">TS<span class="logo-dot">.</span></div>
+    <ul>
+      <li><a href="#home" class="nav-link active">Home</a></li>
+      <li><a href="#projects" class="nav-link">Work</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="Tanisha_Resume.pdf" download class="resume-btn"><i class="fas fa-download"></i> Resume</a>
+      <a href="#contact" class="nav-cta magnetic">Hire Me</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="home">
+
+    <div class="hero-container">
+      <!-- LEFT -->
+      <div class="hero-left">
+        <div class="badge reveal-left">
+          <span class="badge-dot"></span> Available for work &nbsp;·&nbsp; Currently learning Three.js
+        </div>
+
+        <h1 class="reveal-left">
+          Building<br>
+          <span class="gradient-text">Digital</span><br>
+          Experiences.
+        </h1>
+
+        <p class="hero-sub reveal-left">
+          Hi, I'm <strong>Tanisha Siwach</strong> — a front-end developer crafting clean, functional, and beautiful web experiences that users love.
+        </p>
+
+        <div class="hero-btns reveal-left">
+          <a href="#projects" class="btn-primary magnetic">
+            View My Work <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="#contact" class="btn-ghost">Get In Touch</a>
+        </div>
+
+        <div class="hero-socials reveal-left">
+          <a href="https://github.com/tanishasiwach" target="_blank" class="social-icon"><i class="fab fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/tanisha-siwach-86b429403" target="_blank" class="social-icon"><i class="fab fa-linkedin"></i></a>
+          <a href="mailto:tanishasiwach0508@gmail.com" class="social-icon"><i class="fas fa-envelope"></i></a>
+        </div>
+
+        <!-- Tech Stack Marquee -->
+        <div class="stack-wrap reveal-left">
+          <span class="stack-label mono">Tech Stack</span>
+          <div class="marquee">
+            <div class="marquee-track">
+              <span>HTML5</span><span>CSS3</span><span>JavaScript</span>
+              <span>React</span><span>Node.js</span><span>Git</span>
+              <span>REST APIs</span><span>Figma</span><span>Tailwind</span>
+              <span>HTML5</span><span>CSS3</span><span>JavaScript</span>
+              <span>React</span><span>Node.js</span><span>Git</span>
+              <span>REST APIs</span><span>Figma</span><span>Tailwind</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="hero-right reveal-right"></div>
+    </div>
+  </section>
+
+  <!-- Floating Visual Panel (top-right, home only) -->
+  <div class="floating-panel" id="floating-panel">
+    <div class="visual-switcher">
+      <button class="vs-btn active" onclick="switchVisual(0,this)">Neural</button>
+      <button class="vs-btn" onclick="switchVisual(1,this)">Glass</button>
+      <button class="vs-btn" onclick="switchVisual(2,this)">Core</button>
+    </div>
+    <div class="orb-label">
+      <span class="mono">Tanisha Siwach</span>
+      <span class="mono dim">Frontend Developer</span>
+    </div>
+  </div>
+
+  <!-- Skills Section -->
+  <div class="section-divider"></div>
+  <section id="skills">
+    <div class="section-header reveal">
+      <span class="mono accent">01. skills</span>
+      <h2>What I Work With</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal"><div class="skill-icon">🌐</div><div class="skill-info"><div class="skill-name">HTML5</div><div class="skill-level">Advanced</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:95%"></div></div></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🎨</div><div class="skill-info"><div class="skill-name">CSS3</div><div class="skill-level">Advanced</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:90%"></div></div></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">⚡</div><div class="skill-info"><div class="skill-name">JavaScript</div><div class="skill-level">Intermediate</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:78%"></div></div></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">⚛️</div><div class="skill-info"><div class="skill-name">React</div><div class="skill-level">Intermediate</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🐙</div><div class="skill-info"><div class="skill-name">Git & GitHub</div><div class="skill-level">Intermediate</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:75%"></div></div></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🔌</div><div class="skill-info"><div class="skill-name">REST APIs</div><div class="skill-level">Intermediate</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:72%"></div></div></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🎭</div><div class="skill-info"><div class="skill-name">Figma</div><div class="skill-level">Beginner</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:55%"></div></div></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">💨</div><div class="skill-info"><div class="skill-name">Tailwind CSS</div><div class="skill-level">Beginner</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:50%"></div></div></div></div>
+    </div>
+  </section>
+  <div class="section-divider"></div>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="section-header reveal">
+      <span class="mono accent">02. work</span>
+      <h2>Selected Projects</h2>
+    </div>
+
+    <div class="bento-grid">
+
+      <div class="bento-card large reveal">
+        <span class="bento-num">01</span>
+        <div class="bento-tag">API · Weather</div>
+        <h3>Weather App</h3>
+        <p>Real-time weather data by city using OpenWeatherMap API. Shows temperature, humidity, wind speed and feels-like.</p>
+        <a href="projects/weather-app/index.html" target="_blank" class="bento-link">Open Project <i class="fas fa-arrow-up-right-from-square"></i></a>
+        <div class="bento-deco">🌤</div>
+      </div>
+
+      <div class="bento-card reveal">
+        <span class="bento-num">02</span>
+        <div class="bento-tag">localStorage</div>
+        <h3>To-Do List</h3>
+        <p>Minimal task manager with filters, completion tracking and persistent storage.</p>
+        <a href="projects/todo-list/index.html" target="_blank" class="bento-link">Open Project <i class="fas fa-arrow-up-right-from-square"></i></a>
+        <div class="bento-deco">✅</div>
+      </div>
+
+      <div class="bento-card reveal">
+        <span class="bento-num">03</span>
+        <div class="bento-tag">Interactive</div>
+        <h3>Quiz App</h3>
+        <p>8-question multiple choice quiz with score tracking and animated results screen.</p>
+        <a href="projects/quiz-app/index.html" target="_blank" class="bento-link">Open Project <i class="fas fa-arrow-up-right-from-square"></i></a>
+        <div class="bento-deco">🧠</div>
+      </div>
+
+      <div class="bento-card reveal">
+        <span class="bento-num">04</span>
+        <div class="bento-tag">Content</div>
+        <h3>Blog Website</h3>
+        <p>Category-filtered blog with modal article reader and clean reading layout.</p>
+        <a href="projects/blog-website/index.html" target="_blank" class="bento-link">Open Project <i class="fas fa-arrow-up-right-from-square"></i></a>
+        <div class="bento-deco">📝</div>
+      </div>
+
+      <div class="bento-card large reveal">
+        <span class="bento-num">05</span>
+        <div class="bento-tag">Finance · localStorage</div>
+        <h3>Expense Tracker</h3>
+        <p>Income & expense logger with live balance summary, category breakdown and persistent data across sessions.</p>
+        <a href="projects/expense-tracker/index.html" target="_blank" class="bento-link">Open Project <i class="fas fa-arrow-up-right-from-square"></i></a>
+        <div class="bento-deco">💰</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="section-header reveal">
+      <span class="mono accent">03. contact</span>
+      <h2>Let's Work Together</h2>
+      <p class="contact-sub">Have a project in mind? Drop me a message.</p>
+    </div>
+
+    <div class="contact-wrap reveal">
+
+      <!-- Left: Social Logo Icons -->
+      <div class="contact-info">
+        <p class="contact-reach">Reach me on</p>
+        <a href="mailto:tanishasiwach0508@gmail.com" class="social-logo-btn gmail">
+          <svg viewBox="0 0 48 48" width="28" height="28"><path fill="#EA4335" d="M6 40h6V22.5L4 17v20c0 1.66 1.34 3 2 3z"/><path fill="#34A853" d="M36 40h6c1.66 0 3-1.34 3-3V17l-9 5.5z"/><path fill="#FBBC05" d="M36 10H12L24 18.5z"/><path fill="#4285F4" d="M12 10L4 17l8 5.5V10zm24 0v12.5L44 17l-8-7z"/><path fill="#C5221F" d="M4 17l8 5.5V10z"/></svg>
+          <span>Gmail</span>
+        </a>
+        <a href="https://github.com/tanishasiwach" target="_blank" class="social-logo-btn github">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="https://www.linkedin.com/in/tanisha-siwach-86b429403" target="_blank" class="social-logo-btn linkedin">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          <span>LinkedIn</span>
+        </a>
+      </div>
+
+      <!-- Right: Form -->
+      <form id="contact-form" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <input type="text" id="from-name" placeholder="Your Name" required />
+          <input type="email" id="from-email" placeholder="Your Email" required />
+        </div>
+        <textarea id="message" rows="5" placeholder="Your Message" required></textarea>
+        <button type="submit" class="btn-primary full magnetic">
+          <i class="fas fa-paper-plane"></i> Send Message
+        </button>
+        <p id="success-msg"></p>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">© 2025 Tanisha Siwach</span>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Work</a>
+      <a href="#contact">Contact</a>
+      <a href="https://github.com/tanishasiwach" target="_blank">GitHub</a>
+    </div>
+    <span class="mono dim">Built with HTML · CSS · JS</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

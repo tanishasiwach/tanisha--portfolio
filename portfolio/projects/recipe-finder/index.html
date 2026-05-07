@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recipe Finder</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',sans-serif;background:#0a1628;color:#e0f7fa;min-height:100vh;padding:20px}
+    .back{display:inline-block;margin-bottom:20px;text-decoration:none;color:#29b6f6;font-size:0.9rem}
+    h1{text-align:center;font-size:2rem;color:#81d4fa;margin-bottom:24px}
+    .search{display:flex;gap:10px;max-width:520px;margin:0 auto 16px}
+    .search input{flex:1;padding:12px 16px;border-radius:8px;border:1px solid #1a3a5c;background:#0d1f3c;color:#e0f7fa;font-size:1rem;outline:none}
+    .search input:focus{border-color:#29b6f6}
+    .search button{padding:12px 22px;background:#0288d1;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:1rem;transition:background 0.3s}
+    .search button:hover{background:#01579b}
+    .tabs{display:flex;justify-content:center;gap:12px;margin-bottom:24px}
+    .tab{padding:8px 22px;border-radius:20px;border:1px solid #1a3a5c;background:transparent;color:#90a4ae;cursor:pointer;transition:all 0.3s}
+    .tab.active{background:#0288d1;color:#fff;border-color:#0288d1}
+    .error{text-align:center;color:#ef5350;margin-bottom:16px}
+    .loading{text-align:center;color:#546e7a;margin-bottom:16px}
+    .grid{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;max-width:1100px;margin:0 auto}
+    .card{background:#0a1e35;border:1px solid #1a3a5c;border-radius:12px;width:240px;overflow:hidden;transition:transform 0.3s,border-color 0.3s;cursor:pointer}
+    .card:hover{transform:translateY(-4px);border-color:#29b6f6}
+    .card img{width:100%;height:150px;object-fit:cover}
+    .card-body{padding:14px}
+    .card-body h3{font-size:1rem;color:#e0f7fa;margin-bottom:8px;line-height:1.4}
+    .card-body span{font-size:0.8rem;color:#546e7a}
+    .fav-btn{margin-top:10px;padding:6px 14px;border-radius:6px;border:1px solid #29b6f6;background:transparent;color:#29b6f6;cursor:pointer;font-size:0.82rem;transition:all 0.3s;width:100%}
+    .fav-btn.saved{background:#29b6f6;color:#050d1a}
+    .empty{text-align:center;color:#546e7a;padding:40px}
+    /* Modal */
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;padding:20px}
+    .modal.open{display:flex}
+    .modal-box{background:#0a1e35;border:1px solid #1a3a5c;border-radius:16px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;position:relative}
+    .modal-box img{width:100%;height:220px;object-fit:cover;border-radius:16px 16px 0 0}
+    .modal-content{padding:24px}
+    .modal-content h2{color:#81d4fa;margin-bottom:8px}
+    .modal-content .meta{font-size:0.85rem;color:#546e7a;margin-bottom:16px}
+    .modal-content h4{color:#29b6f6;margin:16px 0 8px}
+    .modal-content p{color:#b0bec5;line-height:1.8;font-size:0.95rem}
+    .modal-content ul{padding-left:18px;color:#b0bec5;line-height:2}
+    .close-btn{position:absolute;top:12px;right:16px;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:1.3rem;cursor:pointer;border-radius:50%;width:32px;height:32px}
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="back">← Back to Portfolio</a>
+  <h1>🍽 Recipe Finder</h1>
+  <div class="search">
+    <input type="text" id="searchInput" placeholder="Search recipes (e.g. chicken, pasta)..." />
+    <button onclick="searchRecipes()">Search</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('results', this)">Results</button>
+    <button class="tab" onclick="showTab('favorites', this)">❤ Favorites</button>
+  </div>
+  <p class="error" id="error"></p>
+  <p class="loading" id="loading"></p>
+  <div class="grid" id="grid"></div>
+
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal()">✕</button>
+      <img id="mImg" src="" alt=""/>
+      <div class="modal-content">
+        <h2 id="mName"></h2>
+        <div class="meta" id="mMeta"></div>
+        <h4>Ingredients</h4>
+        <ul id="mIngredients"></ul>
+        <h4>Instructions</h4>
+        <p id="mInstructions"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let results = [];
+    let favorites = JSON.parse(localStorage.getItem('recipeFavs') || '[]');
+    let activeTab = 'results';
+
+    async function searchRecipes() {
+      const q = document.getElementById('searchInput').value.trim();
+      const err = document.getElementById('error');
+      const loading = document.getElementById('loading');
+      err.textContent = '';
+      if (!q) { err.textContent = 'Please enter an ingredient or recipe name.'; return; }
+      loading.textContent = 'Searching...';
+      document.getElementById('grid').innerHTML = '';
+      try {
+        const res  = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        loading.textContent = '';
+        if (!data.meals) { err.textContent = 'No recipes found. Try another keyword.'; return; }
+        results = data.meals;
+        activeTab = 'results';
+        document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===0));
+        renderGrid(results);
+      } catch { loading.textContent = ''; err.textContent = 'Failed to fetch. Check your connection.'; }
+    }
+
+    function renderGrid(meals) {
+      const grid = document.getElementById('grid');
+      if (!meals.length) { grid.innerHTML = '<p class="empty">Nothing here yet.</p>'; return; }
+      grid.innerHTML = meals.map(m => {
+        const isFav = favorites.some(f => f.idMeal === m.idMeal);
+        return `<div class="card">
+          <img src="${m.strMealThumb}" alt="${m.strMeal}" onclick="openModal('${m.idMeal}')"/>
+          <div class="card-body">
+            <h3 onclick="openModal('${m.idMeal}')">${m.strMeal}</h3>
+            <span>${m.strCategory || ''} ${m.strArea ? '· ' + m.strArea : ''}</span>
+            <button class="fav-btn ${isFav ? 'saved' : ''}" onclick="toggleFav('${m.idMeal}', this)">
+              ${isFav ? '❤ Saved' : '🤍 Save'}
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleFav(id, btn) {
+      const meal = results.find(m => m.idMeal === id) || favorites.find(m => m.idMeal === id);
+      const idx  = favorites.findIndex(f => f.idMeal === id);
+      if (idx === -1) { favorites.push(meal); btn.textContent = '❤ Saved'; btn.classList.add('saved'); }
+      else { favorites.splice(idx, 1); btn.textContent = '🤍 Save'; btn.classList.remove('saved'); }
+      localStorage.setItem('recipeFavs', JSON.stringify(favorites));
+      if (activeTab === 'favorites') renderGrid(favorites);
+    }
+
+    function showTab(tab, el) {
+      activeTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('error').textContent = '';
+      if (tab === 'results') renderGrid(results);
+      else renderGrid(favorites);
+    }
+
+    async function openModal(id) {
+      try {
+        const res  = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
+        const data = await res.json();
+        const m    = data.meals[0];
+        document.getElementById('mImg').src          = m.strMealThumb;
+        document.getElementById('mName').textContent = m.strMeal;
+        document.getElementById('mMeta').textContent = `${m.strCategory} · ${m.strArea}`;
+        const ings = [];
+        for (let i = 1; i <= 20; i++) {
+          const ing = m[`strIngredient${i}`];
+          const msr = m[`strMeasure${i}`];
+          if (ing && ing.trim()) ings.push(`<li>${msr ? msr.trim() + ' ' : ''}${ing.trim()}</li>`);
+        }
+        document.getElementById('mIngredients').innerHTML  = ings.join('');
+        document.getElementById('mInstructions').textContent = m.strInstructions;
+        document.getElementById('modal').classList.add('open');
+      } catch { alert('Could not load recipe details.'); }
+    }
+
+    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+    document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchRecipes(); });
+
+    // Load popular recipes on start
+    (async () => {
+      document.getElementById('loading').textContent = 'Loading popular recipes...';
+      try {
+        const res  = await fetch('https://www.themealdb.com/api/json/v1/1/search.php?s=chicken');
+        const data = await res.json();
+        document.getElementById('loading').textContent = '';
+        if (data.meals) { results = data.meals; renderGrid(results); }
+      } catch { document.getElementById('loading').textContent = ''; }
+    })();
+  </script>
+</body>
+</html>

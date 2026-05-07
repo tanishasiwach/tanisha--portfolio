@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blog Website</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',sans-serif;background:#0a1628;color:#e0f7fa;min-height:100vh}
+    .back{display:inline-block;margin:16px 24px;text-decoration:none;color:#29b6f6;font-size:0.9rem}
+    header{background:#050d1a;padding:24px 60px;border-bottom:1px solid #1a3a5c;display:flex;align-items:center;justify-content:space-between}
+    header h1{font-size:1.6rem;color:#81d4fa}
+    .cats{display:flex;gap:10px;flex-wrap:wrap;padding:20px 60px}
+    .cat{padding:6px 16px;border-radius:20px;border:1px solid #1a3a5c;background:transparent;color:#90a4ae;cursor:pointer;transition:all 0.3s;font-size:0.85rem}
+    .cat.active,.cat:hover{background:#0288d1;color:#fff;border-color:#0288d1}
+    .grid{display:flex;flex-wrap:wrap;gap:24px;padding:20px 60px 60px}
+    .post{background:#0a1e35;border:1px solid #1a3a5c;border-radius:12px;padding:24px;width:300px;cursor:pointer;transition:transform 0.3s,border-color 0.3s}
+    .post:hover{transform:translateY(-4px);border-color:#29b6f6}
+    .tag{font-size:0.75rem;color:#0288d1;font-weight:600;text-transform:uppercase;margin-bottom:8px}
+    .post h3{font-size:1.1rem;color:#e0f7fa;margin-bottom:10px;line-height:1.5}
+    .post p{font-size:0.88rem;color:#90a4ae;line-height:1.6;margin-bottom:14px}
+    .meta{font-size:0.8rem;color:#546e7a}
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center}
+    .modal.open{display:flex}
+    .modal-box{background:#0a1e35;border:1px solid #1a3a5c;border-radius:16px;padding:36px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;position:relative}
+    .modal-box h2{color:#81d4fa;margin-bottom:12px;font-size:1.4rem}
+    .modal-box p{color:#b0bec5;line-height:1.8}
+    .close{position:absolute;top:16px;right:20px;background:none;border:none;color:#90a4ae;font-size:1.4rem;cursor:pointer}
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="back">← Back to Portfolio</a>
+  <header><h1>📝 My Blog</h1></header>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button class="close" onclick="closeModal()">✕</button>
+      <h2 id="mTitle"></h2>
+      <p id="mBody"></p>
+    </div>
+  </div>
+  <script>
+    const posts = [
+      { cat:"Web Dev", title:"Getting Started with HTML & CSS", date:"Jan 10, 2025", body:"HTML and CSS are the building blocks of the web. HTML provides structure while CSS adds style. Together they create beautiful, accessible web pages that users love to interact with." },
+      { cat:"JavaScript", title:"Understanding JavaScript Promises", date:"Jan 18, 2025", body:"Promises in JavaScript represent a value that may be available now, in the future, or never. They help manage asynchronous operations cleanly without callback hell." },
+      { cat:"Web Dev", title:"Responsive Design with Flexbox", date:"Feb 2, 2025", body:"Flexbox is a powerful CSS layout model that makes it easy to design flexible and responsive layouts. It allows items to align and distribute space within a container." },
+      { cat:"Tips", title:"10 VS Code Tips for Developers", date:"Feb 14, 2025", body:"VS Code is one of the most popular code editors. Features like multi-cursor editing, integrated terminal, extensions, and live share make it a developer's best friend." },
+      { cat:"JavaScript", title:"ES6 Features You Should Know", date:"Mar 1, 2025", body:"ES6 introduced arrow functions, template literals, destructuring, spread operators, and much more. These features make JavaScript code cleaner and more readable." },
+      { cat:"Tips", title:"How to Build Your Portfolio Website", date:"Mar 20, 2025", body:"A portfolio website is your digital resume. Include your projects, skills, and contact info. Keep it clean, fast, and mobile-friendly to impress potential employers." },
+    ];
+    const cats = ['All', ...new Set(posts.map(p => p.cat))];
+    let active = 'All';
+
+    function renderCats() {
+      document.getElementById('cats').innerHTML = cats.map(c =>
+        `<button class="cat ${c===active?'active':''}" onclick="filterCat('${c}')">${c}</button>`).join('');
+    }
+
+    function renderPosts() {
+      const filtered = active === 'All' ? posts : posts.filter(p => p.cat === active);
+      document.getElementById('grid').innerHTML = filtered.map((p,i) =>
+        `<div class="post" onclick="openModal(${posts.indexOf(p)})">
+          <div class="tag">${p.cat}</div>
+          <h3>${p.title}</h3>
+          <p>${p.body.substring(0,90)}...</p>
+          <div class="meta">${p.date}</div>
+        </div>`).join('');
+    }
+
+    function filterCat(c) { active = c; renderCats(); renderPosts(); }
+    function openModal(i) {
+      document.getElementById('mTitle').textContent = posts[i].title;
+      document.getElementById('mBody').textContent  = posts[i].body;
+      document.getElementById('modal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+    renderCats(); renderPosts();
+  </script>
+</body>
+</html>

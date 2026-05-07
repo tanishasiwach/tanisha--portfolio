@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0a0a0a,#111827);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f1f5f9;padding:20px}
+    .back{position:fixed;top:16px;left:16px;text-decoration:none;color:rgba(255,255,255,0.5);font-size:0.85rem;background:rgba(255,255,255,0.06);padding:8px 14px;border-radius:20px;transition:all 0.3s}
+    .back:hover{background:rgba(255,255,255,0.12);color:#fff}
+    .box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:36px;max-width:580px;width:100%;backdrop-filter:blur(20px)}
+    /* Category screen */
+    .cat-screen h2{font-size:1.8rem;font-weight:800;margin-bottom:8px;letter-spacing:-1px}
+    .cat-screen p{color:#64748b;margin-bottom:28px}
+    .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .cat-btn{padding:20px;border-radius:16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);color:#f1f5f9;cursor:pointer;text-align:left;transition:all 0.2s;font-size:0.9rem}
+    .cat-btn:hover{border-color:#6366f1;background:rgba(99,102,241,0.1);transform:translateY(-2px)}
+    .cat-btn .cat-icon{font-size:2rem;margin-bottom:8px;display:block}
+    .cat-btn .cat-name{font-weight:600}
+    .cat-btn .cat-count{font-size:0.78rem;color:#64748b;margin-top:2px}
+    /* Quiz screen */
+    .quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .q-counter{font-size:0.82rem;color:#64748b;font-family:monospace}
+    .timer-wrap{display:flex;align-items:center;gap:8px}
+    .timer{font-size:1.1rem;font-weight:700;font-family:monospace;color:#6366f1;min-width:32px;text-align:center}
+    .timer.warning{color:#f59e0b;animation:pulse 0.5s ease-in-out infinite}
+    .timer.danger{color:#ef4444;animation:pulse 0.3s ease-in-out infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+    .timer-ring{width:36px;height:36px;position:relative}
+    .timer-ring svg{transform:rotate(-90deg)}
+    .timer-ring circle{fill:none;stroke-width:3;stroke-linecap:round}
+    .ring-bg{stroke:rgba(255,255,255,0.08)}
+    .ring-fg{stroke:#6366f1;transition:stroke-dashoffset 1s linear,stroke 0.3s}
+    .progress-bar{height:3px;background:rgba(255,255,255,0.06);border-radius:3px;margin-bottom:28px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,#6366f1,#2dd4bf);border-radius:3px;transition:width 0.4s}
+    .question{font-size:1.2rem;font-weight:600;line-height:1.6;margin-bottom:24px;min-height:60px}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .opt{padding:14px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);color:#f1f5f9;cursor:pointer;text-align:left;font-size:0.95rem;font-family:'Inter',sans-serif;transition:all 0.2s;position:relative;overflow:hidden}
+    .opt::before{content:'';position:absolute;inset:0;background:rgba(99,102,241,0.08);transform:scaleX(0);transform-origin:left;transition:transform 0.3s}
+    .opt:hover:not(:disabled)::before{transform:scaleX(1)}
+    .opt:hover:not(:disabled){border-color:rgba(99,102,241,0.4)}
+    .opt.correct{border-color:#22c55e;background:rgba(34,197,94,0.12);color:#86efac}
+    .opt.wrong{border-color:#ef4444;background:rgba(239,68,68,0.12);color:#fca5a5}
+    .opt.reveal{border-color:#22c55e;background:rgba(34,197,94,0.08)}
+    .next-btn{margin-top:20px;padding:13px 28px;background:#6366f1;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:0.95rem;font-weight:600;transition:all 0.2s;display:none;width:100%}
+    .next-btn:hover{background:#818cf8;transform:translateY(-1px)}
+    /* Result */
+    .result{text-align:center}
+    .score-circle{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#2dd4bf);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2.5rem;font-weight:900;animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+    @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+    .result h2{font-size:1.8rem;font-weight:800;margin-bottom:8px;letter-spacing:-1px}
+    .result .grade{font-size:1.1rem;color:#94a3b8;margin-bottom:24px}
+    .result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+    .stat{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px;text-align:center}
+    .stat .s-val{font-size:1.4rem;font-weight:700;color:#6366f1}
+    .stat .s-label{font-size:0.75rem;color:#64748b;margin-top:4px}
+    .result-btns{display:flex;gap:10px}
+    .result-btns button{flex:1;padding:12px;border-radius:10px;cursor:pointer;font-size:0.9rem;font-weight:600;transition:all 0.2s}
+    .btn-restart{background:#6366f1;color:#fff;border:none}
+    .btn-restart:hover{background:#818cf8}
+    .btn-cats{background:transparent;color:#94a3b8;border:1px solid rgba(255,255,255,0.08)}
+    .btn-cats:hover{border-color:#6366f1;color:#fff}
+    .streak{font-size:0.82rem;color:#f59e0b;margin-top:12px;min-height:20px;text-align:center}
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="back">← Portfolio</a>
+  <div class="box" id="box"></div>
+
+  <script>
+    const categories = {
+      'Web Dev': { icon:'🌐', questions:[
+        {q:'What does HTML stand for?',opts:['HyperText Markup Language','HighText Machine Language','HyperText Machine Language','None'],a:0},
+        {q:'Which CSS property controls text size?',opts:['font-weight','text-size','font-size','text-style'],a:2},
+        {q:'Which tag creates a hyperlink?',opts:['<link>','<a>','<href>','<url>'],a:1},
+        {q:'What does CSS stand for?',opts:['Cascading Style Sheets','Creative Style System','Computer Style Sheets','Colorful Style Sheets'],a:0},
+        {q:'Which HTML tag defines a paragraph?',opts:['<para>','<p>','<text>','<pg>'],a:1},
+      ]},
+      'JavaScript': { icon:'⚡', questions:[
+        {q:'Which language runs in the browser?',opts:['Python','Java','C++','JavaScript'],a:3},
+        {q:'How do you declare a variable in JS?',opts:['var x = 5','variable x = 5','v x = 5','declare x = 5'],a:0},
+        {q:'Which method adds to end of array?',opts:['push()','pop()','shift()','append()'],a:0},
+        {q:'What does === check?',opts:['Value only','Type only','Value and type','Neither'],a:2},
+        {q:'What is a closure in JS?',opts:['A loop','A function with access to outer scope','An error handler','A CSS class'],a:1},
+      ]},
+      'General Tech': { icon:'💻', questions:[
+        {q:'What does API stand for?',opts:['Application Programming Interface','Applied Program Index','App Protocol Integration','None'],a:0},
+        {q:'What does CPU stand for?',opts:['Central Processing Unit','Computer Personal Unit','Core Processing Utility','None'],a:0},
+        {q:'What is Git used for?',opts:['Design','Version control','Database management','Networking'],a:1},
+        {q:'What does HTTP stand for?',opts:['HyperText Transfer Protocol','High Tech Transfer Protocol','HyperText Transport Process','None'],a:0},
+        {q:'What is a database?',opts:['A type of CPU','Organized collection of data','A programming language','A web browser'],a:1},
+      ]},
+      'Mixed 🎲': { icon:'🎲', questions:[
+        {q:'What does HTML stand for?',opts:['HyperText Markup Language','HighText Machine Language','HyperText Machine Language','None'],a:0},
+        {q:'Which method adds to end of array?',opts:['push()','pop()','shift()','append()'],a:0},
+        {q:'What does API stand for?',opts:['Application Programming Interface','Applied Program Index','App Protocol Integration','None'],a:0},
+        {q:'Which CSS property controls text size?',opts:['font-weight','text-size','font-size','text-style'],a:2},
+        {q:'What does Git stand for?',opts:['Global Information Tracker','General Interface Tool','Version control system','None of these'],a:2},
+      ]}
+    };
+
+    const TIME_PER_Q = 15;
+    let questions=[], current=0, score=0, correct=0, wrong=0, streak=0, maxStreak=0, timerInterval, timeLeft=TIME_PER_Q;
+    const box = document.getElementById('box');
+
+    function showCategories() {
+      box.innerHTML = `
+        <div class="cat-screen">
+          <h2>🧠 Quiz App</h2>
+          <p>Choose a category to begin</p>
+          <div class="cat-grid">
+            ${Object.entries(categories).map(([name,data])=>`
+              <button class="cat-btn" onclick="startQuiz('${name}')">
+                <span class="cat-icon">${data.icon}</span>
+                <div class="cat-name">${name}</div>
+                <div class="cat-count">${data.questions.length} questions · 15s each</div>
+              </button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function startQuiz(cat) {
+      questions = [...categories[cat].questions].sort(()=>Math.random()-0.5);
+      current=0; score=0; correct=0; wrong=0; streak=0; maxStreak=0;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timerInterval);
+      timeLeft = TIME_PER_Q;
+      const q = questions[current];
+      const pct = (current/questions.length)*100;
+      const circumference = 2*Math.PI*15;
+      box.innerHTML = `
+        <div class="quiz-top">
+          <span class="q-counter">Question ${current+1} / ${questions.length}</span>
+          <div class="timer-wrap">
+            <div class="timer-ring">
+              <svg width="36" height="36" viewBox="0 0 36 36">
+                <circle class="ring-bg" cx="18" cy="18" r="15" stroke-dasharray="${circumference}" stroke-dashoffset="0"/>
+                <circle class="ring-fg" id="ring" cx="18" cy="18" r="15" stroke-dasharray="${circumference}" stroke-dashoffset="0"/>
+              </svg>
+            </div>
+            <span class="timer" id="timer">${timeLeft}</span>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="question">${q.q}</div>
+        <div class="options" id="options">
+          ${q.opts.map((o,i)=>`<button class="opt" onclick="select(${i},this)">${o}</button>`).join('')}
+        </div>
+        <button class="next-btn" id="nextBtn" onclick="nextQ()">Next Question →</button>
+        <div class="streak" id="streakMsg"></div>`;
+
+      // Start timer
+      const ring = document.getElementById('ring');
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = timeLeft;
+        const offset = circumference - (timeLeft/TIME_PER_Q)*circumference;
+        ring.style.strokeDashoffset = offset;
+        const timerEl = document.getElementById('timer');
+        if (timeLeft <= 5) { timerEl.className='timer danger'; ring.style.stroke='#ef4444'; }
+        else if (timeLeft <= 8) { timerEl.className='timer warning'; ring.style.stroke='#f59e0b'; }
+        if (timeLeft <= 0) { clearInterval(timerInterval); autoFail(); }
+      }, 1000);
+    }
+
+    function autoFail() {
+      wrong++; streak=0;
+      const q = questions[current];
+      document.querySelectorAll('.opt').forEach((b,i) => {
+        b.disabled=true;
+        if (i===q.a) b.classList.add('reveal');
+      });
+      document.getElementById('streakMsg').textContent = '⏰ Time\'s up!';
+      document.getElementById('nextBtn').style.display='block';
+    }
+
+    function select(i, btn) {
+      clearInterval(timerInterval);
+      const q = questions[current];
+      document.querySelectorAll('.opt').forEach(b => b.disabled=true);
+      if (i===q.a) {
+        btn.classList.add('correct'); score+=10; correct++; streak++;
+        maxStreak = Math.max(maxStreak, streak);
+        const msg = streak>=3 ? `🔥 ${streak}x Streak!` : streak>=2 ? '⚡ Nice streak!' : '✅ Correct!';
+        document.getElementById('streakMsg').textContent = msg;
+      } else {
+        btn.classList.add('wrong'); wrong++; streak=0;
+        document.querySelectorAll('.opt')[q.a].classList.add('reveal');
+        document.getElementById('streakMsg').textContent = '❌ Wrong answer';
+      }
+      document.getElementById('nextBtn').style.display='block';
+    }
+
+    function nextQ() {
+      current++;
+      if (current < questions.length) loadQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      clearInterval(timerInterval);
+      const pct = Math.round((correct/questions.length)*100);
+      const grade = pct>=90?'🏆 Outstanding!':pct>=70?'🌟 Great job!':pct>=50?'👍 Not bad!':'📚 Keep practicing!';
+      box.innerHTML = `
+        <div class="result">
+          <div class="score-circle">${pct}%</div>
+          <h2>${grade}</h2>
+          <p class="grade">${correct} correct · ${wrong} wrong · ${score} points</p>
+          <div class="result-stats">
+            <div class="stat"><div class="s-val">${correct}</div><div class="s-label">Correct</div></div>
+            <div class="stat"><div class="s-val">${score}</div><div class="s-label">Points</div></div>
+            <div class="stat"><div class="s-val">${maxStreak}x</div><div class="s-label">Best Streak</div></div>
+          </div>
+          <div class="result-btns">
+            <button class="btn-restart" onclick="startQuiz(currentCat)">Retry</button>
+            <button class="btn-cats" onclick="showCategories()">Categories</button>
+          </div>
+        </div>`;
+    }
+
+    let currentCat = '';
+    const origStart = startQuiz;
+    window.startQuiz = function(cat) { currentCat=cat; origStart(cat); };
+
+    showCategories();
+  </script>
+</body>
+</html>
